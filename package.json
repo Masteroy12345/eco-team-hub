@@ -1,0 +1,9 @@
+{
+  "name": "eco-team-hub",
+  "version": "1.0.0",
+  "description": "Plateforme Collaborative Éco-Responsable (Équipe EcoSkills 2027)",
+  "scripts": {
+    "build": "mkdir -p dist && cp -r public/* dist/",
+    "validate": "test -f public/index.html"
+  }
+}

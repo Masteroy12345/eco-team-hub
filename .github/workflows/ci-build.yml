@@ -1,0 +1,16 @@
+name: Build Eco Team Hub (24h retention)
+on:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm run validate && npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eco-team-hub-dist
+          path: dist/
+          retention-days: 1

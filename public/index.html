@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Éco-Responsable — Hub Collaboratif Équipe (EcoSkills 2027)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --sb:#103828; --g:#125339; --g-btn:#16794F; --gold:#DDA63A; --bg:#F6F8F5; --white:#FFFFFF; --ink:#142820; --muted:#63756C; --line:#E5EBE7; --red:#B42318; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--ink); min-height:100vh; }
+
+    /* LOGIN SCREEN */
+    #loginView { min-height:100vh; background:linear-gradient(135deg,#0B2B1F 0%,#125339 100%); display:flex; align-items:center; justify-content:center; padding:24px; }
+    .login-card { background:#fff; max-width:560px; width:100%; border-radius:24px; padding:30px; box-shadow:0 28px 70px rgba(0,0,0,.35); }
+    .login-head { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+    .login-head img { width:42px; height:42px; }
+    .login-head h1 { font-size:20px; font-weight:800; color:var(--ink); }
+    .login-head p { font-size:12.5px; color:var(--muted); }
+    .profiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:14px 0 18px; }
+    .prof-btn { border:1.5px solid var(--line); background:#FAFBF8; border-radius:14px; padding:12px; text-align:left; cursor:pointer; transition:.15s; }
+    .prof-btn.sel { border-color:var(--g); background:#E8F4EE; box-shadow:0 4px 12px rgba(18,83,57,.12); }
+    .prof-btn b { display:block; font-size:13.5px; color:var(--ink); }
+    .prof-btn small { font-size:11px; color:var(--muted); }
+    .prof-btn .tag-adm { display:inline-block; background:var(--gold); color:#142820; font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:99px; margin-left:4px; }
+    .inp { width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:11px; font-size:14px; outline:none; background:#fff; }
+    .inp:focus { border-color:var(--g); }
+    .btn { border:none; border-radius:11px; padding:11px 18px; font-weight:700; font-size:13.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .btn-green { background:var(--g-btn); color:#fff; }
+    .btn-green:hover { background:var(--g); }
+    .btn-gold { background:var(--gold); color:#142820; }
+    .btn-outline { background:#fff; color:var(--ink); border:1px solid var(--line); }
+    .err { color:var(--red); font-size:12.5px; font-weight:600; margin-top:8px; min-height:18px; }
+
+    /* APP SHELL */
+    #appView { display:none; grid-template-columns:250px 1fr; min-height:100vh; }
+    @media(max-width:900px){ #appView { grid-template-columns:1fr; } aside { display:none; } }
+    aside { background:var(--sb); color:#fff; padding:20px 14px; display:flex; flex-direction:column; gap:4px; }
+    .sb-brand { display:flex; align-items:center; gap:10px; padding:4px 8px 16px; border-bottom:1px solid rgba(255,255,255,.1); margin-bottom:10px; }
+    .sb-brand img { width:34px; height:34px; background:#fff; border-radius:50%; padding:2px; }
+    .sb-btn { width:100%; text-align:left; background:transparent; border:none; color:#C6DAD0; padding:10px 12px; border-radius:10px; font-size:13.5px; font-weight:600; cursor:pointer; }
+    .sb-btn.active { background:#1A503A; color:#fff; border-left:3px solid var(--gold); }
+    .sb-user { margin-top:auto; background:rgba(255,255,255,.08); border-radius:14px; padding:12px; font-size:12px; }
+    main { display:flex; flex-direction:column; min-width:0; }
+    header { background:#fff; border-bottom:1px solid var(--line); padding:14px 26px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .content { padding:22px 26px 40px; max-width:1180px; width:100%; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:20px; margin-bottom:18px; }
+    .card h2 { font-size:17px; font-weight:800; margin-bottom:10px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media(max-width:740px){ .grid2 { grid-template-columns:1fr; } }
+    .pill { display:inline-block; padding:3px 9px; border-radius:99px; font-size:11px; font-weight:700; }
+    .p-ok { background:#E6F4EC; color:#157347; }
+    .p-wait { background:#FEF3C7; color:#92400E; }
+    .p-err { background:#FDE8E8; color:#B42318; }
+    .rep-item { border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; background:#FAFBF8; }
+    .chat-box { max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:12px; background:#F3F6F4; border-radius:14px; margin-bottom:12px; }
+    .msg { padding:10px 14px; border-radius:12px; max-width:85%; font-size:13px; line-height:1.5; }
+    .msg.ai { background:#E8F4EE; border:1px solid #C6E4D4; align-self:flex-start; }
+    .msg.me { background:#125339; color:#fff; align-self:flex-end; }
+    .msg.other { background:#fff; border:1px solid var(--line); align-self:flex-start; }
+    .review-box { background:#0D241C; color:#D7EBE1; border-radius:14px; padding:16px; font-size:12.5px; line-height:1.7; margin-top:12px; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="loginView">
+    <div class="login-card">
+      <div class="login-head">
+        <img src="/logo_eco_figma.png" alt="Éco-Responsable" />
+        <div>
+          <h1>Hub Collaboratif Éco-Responsable</h1>
+          <p>Choisissez votre profil d'équipe pour poster vos rapports, documents et revues de code.</p>
+        </div>
+      </div>
+
+      <div class="profiles" id="profileCards"></div>
+
+      <form onsubmit="doLogin(event)" style="display:grid;gap:10px">
+        <input id="loginId" class="inp" required placeholder="Identifiant (ex: ravel, william, nam, nadia, oceanne)" />
+        <input id="loginPw" class="inp" type="password" required placeholder="Mot de passe" />
+        <button class="btn btn-green" style="justify-content:center" type="submit">Se connecter au Hub Temps Réel →</button>
+        <div class="err" id="loginErr"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- COLLABORATIVE APP VIEW -->
+  <div id="appView">
+    <aside>
+      <div class="sb-brand">
+        <img src="/logo_eco_figma.png" alt="Logo" />
+        <div><strong style="font-size:15px">Éco-Team Hub</strong><div style="font-size:11px;color:#93B8A7">EcoSkills 2027 · J-7 (08/02)</div></div>
+      </div>
+      <button class="sb-btn active" onclick="openTab('report',this)">📝 Mon Rapport &amp; Upload</button>
+      <button class="sb-btn" onclick="openTab('feed',this)">📋 Tous les Rapports &amp; Docs</button>
+      <button class="sb-btn" onclick="openTab('review',this)">💻 Revue de Code GitHub Live</button>
+      <button class="sb-btn" onclick="openTab('chat',this)">🤖 Chat IA &amp; Accès Temps Réel</button>
+      <button class="sb-btn" id="navAdmin" style="display:none;color:#DDA63A" onclick="openTab('admin',this)">👑 Tour de Contrôle Admin (Ravel)</button>
+      <div class="sb-user">
+        <b id="meName">—</b>
+        <div id="meSched" style="color:#A6C6B7;margin:4px 0 8px"></div>
+        <button class="btn btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;justify-content:center" onclick="logout()">Déconnexion</button>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <strong id="headTitle" style="font-size:18px">Espace Collaboratif Éco-Responsable</strong>
+          <div style="font-size:12px;color:var(--muted)">Synchronisé en temps réel avec le VPS Kernel Forge &amp; GitHub (7 dépôts)</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pill p-ok">● Temps Réel Actif</span>
+          <a href="https://voice.kernelforge.codes/" target="_blank" class="btn btn-outline" style="padding:7px 12px;font-size:12px;text-decoration:none">🗺️ Maps VPS</a>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- TAB 1: SUBMIT REPORT -->
+        <section id="tab-report">
+          <div class="card">
+            <h2>📝 Marquer ce que j'ai fait aujourd'hui</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
+              • Si vous êtes dans le <b>pôle Documentation / Design</b> : joignez obligatoirement le nouveau document ou visuel produit.<br/>
+              • Si vous êtes dans le <b>pôle Code</b> : sélectionnez votre dépôt GitHub pour lancer une <b>vérification &amp; revue de code automatique en direct</b>.
+            </p>
+            <form onsubmit="submitReport(event)" style="display:grid;gap:12px">
+              <div class="grid2">
+                <div>
+                  <label style="font-size:12px;font-weight:700">Pôle concerné</label>
+                  <select id="rPole" class="inp" onchange="togglePoleFields()">
+                    <option value="DOC">Documentation / Supply Chain / Technique</option>
+                    <option value="CODE">Code / Développement (Revue GitHub auto)</option>
+                    <option value="DESIGN">Design / Vidéo / Affiche / QA</option>
+                    <option value="MARKETING">Marketing / Parcours / Jury</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:700">Semaine du Planning</label>
+                  <select id="rWeek" class="inp">
+                    <option value="S1">S1 (09–13 déc. 2026)</option>
+                    <option value="S2" selected>S2 (14–20 déc. 2026)</option>
+                    <option value="S3">S3 (21–27 déc. 2026)</option>
+                    <option value="S4">S4 (28 déc.–03 janv.)</option>
+                    <option value="S5">S5 (04–10 janv.)</option>
+                    <option value="S6">S6 (11–17 janv.)</option>
+                    <option value="S7">S7 (18–24 janv.)</option>
+                    <option value="S8">S8 (25–31 janv.)</option>
+                    <option value="S9">S9 (01–08 fév. — Dépôt Agorize)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="docFileWrap" style="background:#FDF8E7;border:1.5px dashed #DDA63A;border-radius:12px;padding:12px">
+                <label style="font-size:12.5px;font-weight:800;color:#8A5D00;display:block;margin-bottom:6px">📎 Joindre le nouveau document / visuel (.pdf, .docx, .pptx, .md, .png, .jpg)</label>
+                <input id="rFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.md,.txt,.png,.jpg,.jpeg,.zip" />
+              </div>
+
+              <div id="codeRepoWrap" style="display:none;background:#E8F4EE;border:1.5px solid #16794F;border-radius:12px;padding:12px">
+                <label style="font-size:12.5px;font-weight:800;color:#125339;display:block;margin-bottom:6px">💻 Dépôt GitHub à vérifier &amp; reviewer en direct</label>
+                <select id="rRepo" class="inp"></select>
+              </div>
+
+              <div>
+                <label style="font-size:12px;font-weight:700">Avancement de la tâche (<span id="pctLbl">80</span> %)</label>
+                <input id="rPct" type="range" min="10" max="100" value="80" oninput="document.getElementById('pctLbl').textContent=this.value" style="width:100%" />
+              </div>
+
+              <div>
+                <label style="font-size:12px;font-weight:700">Détail de ce que j'ai réalisé</label>
+                <textarea id="rSummary" class="inp" rows="4" required placeholder="Ex: Rédaction de la section Reverse Logistics BTP + mise à jour des coûts OPEX/CAPEX..."></textarea>
+              </div>
+
+              <button id="btnSubRep" class="btn btn-green" type="submit" style="width:fit-content">🚀 Enregistrer le rapport (Sync Temps Réel)</button>
+              <div id="repMsg" style="font-size:13px;font-weight:700;color:var(--g)"></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 2: ALL REPORTS & UPLOADED DOCS -->
+        <section id="tab-feed" style="display:none">
+          <div class="card">
+            <h2>📋 Rapports d'avancement &amp; Documents joints de l'équipe</h2>
+            <div id="reportsList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: LIVE GITHUB CODE REVIEW -->
+        <section id="tab-review" style="display:none">
+          <div class="card">
+            <h2>💻 Revue de Code &amp; Vérification CI/CD GitHub en Direct</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Inspecte en temps réel les derniers commits, le statut GitHub Actions (builds &amp; APK signés) et la sécurité de n'importe quel dépôt du projet.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <select id="revRepo" class="inp" style="max-width:320px"></select>
+              <button class="btn btn-gold" onclick="runLiveReview()">🔍 Lancer la Revue de Code Live</button>
+            </div>
+            <div id="reviewOutput" class="review-box" style="display:none"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: REAL-TIME CHAT & ACCESS REQUESTS -->
+        <section id="tab-chat" style="display:none">
+          <div class="card">
+            <h2>🤖 Communication Temps Réel (Assistant IA &amp; Admin Ravel)</h2>
+            <div class="chat-box" id="chatBox"></div>
+            <form onsubmit="sendChat(event)" style="display:grid;gap:10px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <label style="font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px">
+                  <input type="checkbox" id="isAcc" onchange="document.getElementById('accRes').style.display=this.checked?'block':'none'" />
+                  Demande d'accès (GitHub, Appwrite, Vercel, Figma, VPS)
+                </label>
+                <input id="accRes" class="inp" style="display:none;max-width:280px;padding:7px 10px;font-size:12.5px" placeholder="Ressource (ex: GitHub eco-web-marketplace)" />
+              </div>
+              <div style="display:flex;gap:8px">
+                <input id="chatInp" class="inp" required placeholder="Posez une question technique ou demandez un accès (ex: mon @pseudo GitHub pour accès)..." />
+                <button class="btn btn-green" type="submit">Envoyer</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 5: ADMIN RAVEL CONTROL TOWER -->
+        <section id="tab-admin" style="display:none">
+          <div class="card">
+            <h2>👑 Tour de Contrôle Admin — Ravel (Vue Globale 5/5 Membres)</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Validation des rapports, téléchargement de tous les documents joints et approbation des demandes d'accès en 1 clic.</p>
+            <h3 style="font-size:14px;margin-bottom:8px;color:var(--g)">🔑 Demandes d'accès en attente</h3>
+            <div id="adminAccessList" style="margin-bottom:18px"></div>
+            <h3 style="font-size:14px;margin-bottom:8px;color:var(--g)">📊 Validation des rapports équipe</h3>
+            <div id="adminReportsList"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API = 'https://voice.kernelforge.codes/api/team';
+    let profiles = [];
+    let repos = [];
+    let me = JSON.parse(localStorage.getItem('eco_team_me') || 'null');
+    let state = { reports: [], messages: [], accessRequests: [] };
+
+    async function boot() {
+      const r = await fetch(`${API}/profiles`);
+      const d = await r.json();
+      profiles = d.profiles || [];
+      repos = d.repos || [];
+      document.getElementById('profileCards').innerHTML = profiles.map(p => `
+        <button type="button" class="prof-btn" onclick="pickProfile('${p.id}',this)">
+          <b>${p.short}${p.role === 'ADMIN' ? '<span class="tag-adm">ADMIN</span>' : ''}</b>
+          <small>${p.poles.join(' · ')}</small>
+        </button>
+      `).join('');
+      const repoOpts = repos.map(x => `<option value="${x}">Masteroy12345/${x}</option>`).join('');
+      document.getElementById('rRepo').innerHTML = repoOpts;
+      document.getElementById('revRepo').innerHTML = repoOpts;
+      if (me) enterApp();
+    }
+
+    function pickProfile(id, btn) {
+      document.querySelectorAll('.prof-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      document.getElementById('loginId').value = id;
+      document.getElementById('loginPw').focus();
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      document.getElementById('loginErr').textContent = '';
+      const login = document.getElementById('loginId').value.trim();
+      const password = document.getElementById('loginPw').value.trim();
+      const r = await fetch(`${API}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ login, password })
+      });
+      const d = await r.json();
+      if (!d.ok) { document.getElementById('loginErr').textContent = d.error || 'Connexion refusée'; return; }
+      me = d.user;
+      localStorage.setItem('eco_team_me', JSON.stringify(me));
+      enterApp();
+    }
+
+    function logout() {
+      localStorage.removeItem('eco_team_me');
+      me = null;
+      location.reload();
+    }
+
+    function enterApp() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('appView').style.display = 'grid';
+      document.getElementById('meName').textContent = `${me.name} (${me.role})`;
+      document.getElementById('meSched').textContent = me.schedule;
+      document.getElementById('navAdmin').style.display = me.role === 'ADMIN' ? 'block' : 'none';
+      if (me.poles.includes('CODE') && !me.poles.includes('DOC')) {
+        document.getElementById('rPole').value = 'CODE';
+      }
+      togglePoleFields();
+      syncState();
+      setInterval(syncState, 5000);
+    }
+
+    function togglePoleFields() {
+      const pole = document.getElementById('rPole').value;
+      document.getElementById('docFileWrap').style.display = (pole === 'DOC' || pole === 'DESIGN') ? 'block' : 'none';
+      document.getElementById('codeRepoWrap').style.display = (pole === 'CODE') ? 'block' : 'none';
+    }
+
+    function openTab(id, btn) {
+      ['report','feed','review','chat','admin'].forEach(t => document.getElementById('tab-' + t).style.display = t === id ? 'block' : 'none');
+      document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    async function syncState() {
+      if (!me) return;
+      try {
+        const r = await fetch(`${API}/state`);
+        state = await r.json();
+        renderAll();
+      } catch {}
+    }
+
+    function renderAll() {
+      // Reports feed
+      const repHtml = (state.reports || []).map(r => `
+        <div class="rep-item">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+            <div><b>${r.userName}</b> · <span class="pill p-wait">${r.pole}</span> · <b>${r.week}</b> · ${r.progress}%</div>
+            <span class="pill ${r.status === 'VALIDÉ' ? 'p-ok' : r.status === 'À CORRIGER' ? 'p-err' : 'p-wait'}">${r.status}</span>
+          </div>
+          <p style="font-size:13.5px;line-height:1.5;margin-bottom:8px">${r.summary}</p>
+          ${r.attachment ? `<div style="margin-bottom:6px"><a href="${r.attachment.url}" target="_blank" class="btn btn-gold" style="padding:5px 10px;font-size:12px;text-decoration:none">📎 Télécharger : ${r.attachment.name} (${r.attachment.sizeKb} Ko)</a></div>` : ''}
+          ${r.codeReview ? `<div class="review-box" style="margin-top:6px;padding:10px 12px"><b>Revue Auto GitHub (${r.repo}) — Score : ${r.codeReview.score}</b><br/>${(r.codeReview.notes || []).map(n => '• ' + n).join('<br/>')}</div>` : ''}
+        </div>
+      `).join('');
+      document.getElementById('reportsList').innerHTML = repHtml || '<div style="color:var(--muted)">Aucun rapport pour le moment.</div>';
+
+      // Chat
+      const cb = document.getElementById('chatBox');
+      cb.innerHTML = (state.messages || []).map(m => {
+        const cls = m.fromId === 'assistant' ? 'ai' : (m.fromId === me.id ? 'me' : 'other');
+        return `<div class="msg ${cls}"><div style="font-size:11px;font-weight:800;margin-bottom:3px;opacity:.85">${m.fromName}</div>${m.text}</div>`;
+      }).join('');
+      cb.scrollTop = cb.scrollHeight;
+
+      // Admin View (Ravel)
+      if (me.role === 'ADMIN') {
+        document.getElementById('adminAccessList').innerHTML = (state.accessRequests || []).length
+          ? state.accessRequests.map(a => `
+              <div class="rep-item" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                <div><b>${a.userName}</b> demande accès à <b>${a.resource}</b><div style="font-size:12px;color:var(--muted)">${a.details}</div></div>
+                <div>
+                  ${a.status === 'APPROUVÉ'
+                    ? '<span class="pill p-ok">✓ APPROUVÉ</span>'
+                    : `<button class="btn btn-green" style="padding:6px 12px;font-size:12px" onclick="approveAccess('${a.id}')">🔓 Approuver</button>`
+                  }
+                </div>
+              </div>`).join('')
+          : '<div style="font-size:13px;color:var(--muted)">Aucune demande d\'accès en attente.</div>';
+
+        document.getElementById('adminReportsList').innerHTML = (state.reports || []).map(r => `
+          <div class="rep-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <div><b>${r.userName}</b> (${r.pole} · ${r.week}) — ${r.summary.slice(0,95)}...</div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-green" style="padding:5px 10px;font-size:11.5px" onclick="setRepStatus('${r.id}','VALIDÉ')">✓ Valider</button>
+                <button class="btn btn-outline" style="padding:5px 10px;font-size:11.5px;color:#B42318" onclick="setRepStatus('${r.id}','À CORRIGER')">↺ À corriger</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function readFileBase64(file) {
+      return new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(rd.result);
+        rd.onerror = reject;
+        rd.readAsDataURL(file);
+      });
+    }
+
+    async function submitReport(e) {
+      e.preventDefault();
+      const pole = document.getElementById('rPole').value;
+      const fileInp = document.getElementById('rFile');
+      const file = fileInp.files && fileInp.files[0];
+      if (pole === 'DOC' && !file) {
+        if (!confirm('Vous êtes en pôle Documentation sans document joint. Continuer quand même ?')) return;
+      }
+      const btn = document.getElementById('btnSubRep');
+      btn.disabled = true;
+      document.getElementById('repMsg').textContent = '⏳ Envoi & vérification en direct...';
+      try {
+        let fileName = null, fileBase64 = null;
+        if (file) { fileName = file.name; fileBase64 = await readFileBase64(file); }
+        const payload = {
+          userId: me.id,
+          pole,
+          week: document.getElementById('rWeek').value,
+          progress: document.getElementById('rPct').value,
+          summary: document.getElementById('rSummary').value,
+          repo: pole === 'CODE' ? document.getElementById('rRepo').value : null,
+          fileName, fileBase64,
+        };
+        const r = await fetch(`${API}/reports`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || 'Erreur serveur');
+        document.getElementById('repMsg').textContent = '✅ Rapport enregistré et synchronisé en temps réel !';
+        e.target.reset();
+        await syncState();
+      } catch (err) {
+        document.getElementById('repMsg').textContent = '❌ ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runLiveReview() {
+      const repo = document.getElementById('revRepo').value;
+      const box = document.getElementById('reviewOutput');
+      box.style.display = 'block';
+      box.innerHTML = `⏳ Inspection GitHub en direct de <b>Masteroy12345/${repo}</b>...`;
+      const r = await fetch(`${API}/review-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repo })
+      });
+      const d = await r.json();
+      const rv = d.review;
+      box.innerHTML = `
+        <div style="color:#DDA63A;font-weight:800;font-size:14px;margin-bottom:6px">🔍 Revue de Code Live — Masteroy12345/${repo} · Score : ${rv.score}</div>
+        ${(rv.notes || []).map(n => `<div>• ${n}</div>`).join('')}
+        ${(rv.commits || []).length ? `<div style="margin-top:8px;color:#9FE0BE"><b>Derniers commits :</b><br/>${rv.commits.map(c => `<code>${c.sha || ''}</code> ${c.msg || ''}`).join('<br/>')}</div>` : ''}
+      `;
+    }
+
+    async function sendChat(e) {
+      e.preventDefault();
+      const text = document.getElementById('chatInp').value.trim();
+      const isAccessReq = document.getElementById('isAcc').checked;
+      const targetResource = document.getElementById('accRes').value.trim();
+      document.getElementById('chatInp').value = '';
+      await fetch(`${API}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: me.id, text, isAccessReq, targetResource })
+      });
+      syncState();
+    }
+
+    async function setRepStatus(id, status) {
+      await fetch(`${API}/reports/${id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminId: me.id, status })
+      });
+      syncState();
+    }
+
+    async function approveAccess(id) {
+      await fetch(`${API}/access/${id}/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminId: me.id })
+      });
+      syncState();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
