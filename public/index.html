@@ -56,7 +56,7 @@
     .p-err { background:#FDE8E8; color:#B42318; }
     .rep-item { border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; background:#FAFBF8; }
     .chat-box { max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:12px; background:#F3F6F4; border-radius:14px; margin-bottom:12px; }
-    .msg { padding:10px 14px; border-radius:12px; max-width:85%; font-size:13px; line-height:1.5; }
+    .msg { padding:10px 14px; border-radius:12px; max-width:88%; font-size:13px; line-height:1.55; white-space:pre-wrap; word-break:break-word; } .msg a { color:#0E6B46; font-weight:700; text-decoration:underline; } .msg.me a { color:#DDA63A; }
     .msg.ai { background:#E8F4EE; border:1px solid #C6E4D4; align-self:flex-start; }
     .msg.me { background:#125339; color:#fff; align-self:flex-end; }
     .msg.other { background:#fff; border:1px solid var(--line); align-self:flex-start; }
@@ -344,7 +344,7 @@
       const cb = document.getElementById('chatBox');
       cb.innerHTML = (state.messages || []).map(m => {
         const cls = m.fromId === 'assistant' ? 'ai' : (m.fromId === me.id ? 'me' : 'other');
-        return `<div class="msg ${cls}"><div style="font-size:11px;font-weight:800;margin-bottom:3px;opacity:.85">${m.fromName}</div>${m.text}</div>`;
+        const linked = String(m.text || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank">$1</a>'); return `<div class="msg ${cls}"><div style="font-size:11px;font-weight:800;margin-bottom:3px;opacity:.85">${m.fromName}</div>${linked}</div>`;
       }).join('');
       cb.scrollTop = cb.scrollHeight;
 
